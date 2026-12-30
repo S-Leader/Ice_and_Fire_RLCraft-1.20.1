@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -51,6 +52,8 @@ public class BlockCoinPile extends Block {
                 .mapColor(MapColor.DIRT)
                 .strength(0.3F, 1.0F)
                 .randomTicks()
+                // Pistons break it (one drop), like snow layers. Pushed along, it dropped its items and still moved.
+                .pushReaction(PushReaction.DESTROY)
                 .sound(IafBlockRegistry.SOUND_TYPE_GOLD));
         this.registerDefaultState(this.stateDefinition.any().setValue(LAYERS, 1));
     }

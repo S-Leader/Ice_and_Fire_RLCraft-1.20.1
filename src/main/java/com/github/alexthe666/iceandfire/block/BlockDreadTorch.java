@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import org.jetbrains.annotations.NotNull;
 
 public class BlockDreadTorch extends TorchBlock implements IDreadBlock, IWallBlock {
@@ -27,6 +28,8 @@ public class BlockDreadTorch extends TorchBlock implements IDreadBlock, IWallBlo
                 .sound(SoundType.STONE)
                 .noOcclusion()
                 .dynamicShape()
+                // Pistons break it, like the vanilla torch. Pushed along, it dropped itself and still moved.
+                .pushReaction(PushReaction.DESTROY)
                 .noCollission(),
             DustParticleOptions.REDSTONE
         );
