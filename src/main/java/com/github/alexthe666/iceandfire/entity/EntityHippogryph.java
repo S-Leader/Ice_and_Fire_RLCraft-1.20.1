@@ -6,11 +6,7 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.datagen.tags.IafItemTags;
-import com.github.alexthe666.iceandfire.entity.ai.HippogryphAIAirTarget;
-import com.github.alexthe666.iceandfire.entity.ai.HippogryphAIMate;
-import com.github.alexthe666.iceandfire.entity.ai.HippogryphAITarget;
-import com.github.alexthe666.iceandfire.entity.ai.HippogryphAITargetItems;
-import com.github.alexthe666.iceandfire.entity.ai.HippogryphAIWander;
+import com.github.alexthe666.iceandfire.entity.ai.*;
 import com.github.alexthe666.iceandfire.entity.util.*;
 import com.github.alexthe666.iceandfire.enums.EnumHippogryphTypes;
 import com.github.alexthe666.iceandfire.inventory.ContainerHippogryph;
@@ -251,8 +247,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
     @Nullable
     public LivingEntity getControllingPassenger() {
         for (Entity passenger : this.getPassengers()) {
-            if (passenger instanceof Player && this.getTarget() != passenger) {
-                Player player = (Player) passenger;
+            if (passenger instanceof Player player && this.getTarget() != passenger) {
                 if (this.isTame() && this.getOwnerUUID() != null && this.getOwnerUUID().equals(player.getUUID())) {
                     return player;
                 }
@@ -694,7 +689,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
 
     @Override
     public void playAmbientSound() {
-        if (this.getAnimation() == this.NO_ANIMATION) {
+        if (this.getAnimation() == IAnimatedEntity.NO_ANIMATION) {
             this.setAnimation(ANIMATION_SPEAK);
         }
         super.playAmbientSound();
@@ -702,7 +697,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
 
     @Override
     protected void playHurtSound(@NotNull DamageSource source) {
-        if (this.getAnimation() == this.NO_ANIMATION) {
+        if (this.getAnimation() == IAnimatedEntity.NO_ANIMATION) {
             this.setAnimation(ANIMATION_SPEAK);
         }
         super.playHurtSound(source);
@@ -729,6 +724,13 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
     @Nullable
     protected SoundEvent getDeathSound() {
         return IafSoundRegistry.HIPPOGRYPH_DIE;
+    }
+
+    protected void playFlapSound() {
+        if (!this.level().isClientSide) {
+            float volume = Math.min(1.0F, this.getSoundVolume() * IafConfig.dragonFlapNoiseDistance / 2.0F);
+            this.playSound(SoundEvents.ENDER_DRAGON_FLAP, volume, 0.6F + this.getRandom().nextFloat() * 0.6F * this.getVoicePitch());
+        }
     }
 
     @Override
@@ -925,18 +927,16 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
             double up = isInWater() ? 0.16D : 0.08D;
             this.setDeltaMovement(this.getDeltaMovement().add(0, up, 0));
         } else if ((flying || hovering) && doesWantToLand() && this.getControllingPassenger() == null && !this.onGround()) {
-            // 想降落但还在空中，施加缓降力防止自由落体
             this.setDeltaMovement(this.getDeltaMovement().add(0, -0.03D, 0));
         }
         if ((flying || hovering) && tickCount % 20 == 0 && this.isOverAir()) {
-            this.playSound(SoundEvents.ENDER_DRAGON_FLAP, this.getSoundVolume() * (IafConfig.dragonFlapNoiseDistance / 2), 0.6F + this.random.nextFloat() * 0.6F * this.getVoicePitch());
+            this.playFlapSound();
         }
         if (this.onGround() && this.doesWantToLand() && (this.isFlying() || this.isHovering())) {
             this.airTarget = null;
             this.setFlying(false);
             this.setHovering(false);
         }
-        // 骏鹰在飞行中通过airTarget导航（参考1.12.2 RLC）
         if (this.isFlying() && this.getControllingPassenger() == null) {
             if (attackTarget == null) {
                 flyAround();
@@ -1073,7 +1073,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
         }
         if (this.attack() && this.getControllingPassenger() != null && this.getControllingPassenger() instanceof Player) {
 
-            LivingEntity target = DragonUtils.riderLookingAtEntity(this, (Player) this.getControllingPassenger(), 3);
+            LivingEntity target = DragonUtils.riderLookingAtEntity(this, this.getControllingPassenger(), 3);
             if (this.getAnimation() != ANIMATION_BITE && this.getAnimation() != ANIMATION_SCRATCH) {
                 this.setAnimation(this.getRandom().nextBoolean() ? ANIMATION_SCRATCH : ANIMATION_BITE);
             }

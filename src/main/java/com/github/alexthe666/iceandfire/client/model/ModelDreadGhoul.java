@@ -68,6 +68,9 @@ public class ModelDreadGhoul extends ModelBipedBase<EntityDreadGhoul> {
     @Override
     public void setupAnim(EntityDreadGhoul thrall, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.resetToDefaultPose();
+        if (thrall.isDeadOrDying()) {
+            return;
+        }
         this.faceTarget(netHeadYaw, headPitch, 1.0F, head);
         animate(thrall, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, 0f);
         float speed_walk = 0.6F;

@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.world.structure;
 
+import com.github.alexthe666.iceandfire.block.BlockCharedPath;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.EntitySnowVillager;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -12,6 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -27,7 +29,6 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.minecraft.world.level.ChunkPos;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -45,7 +46,9 @@ public class SnowVillagePieces {
     private static final int MAX_DISTANCE = 112;
     private static final int MAX_HOUSE_DEPTH = 50;
 
-    /** Builds a whole village into the accessor, starting with the well at x, z (y is fixed up when placed). */
+    /**
+     * Builds a whole village into the accessor, starting with the well at x, z (y is fixed up when placed).
+     */
     public static void generate(StructurePieceAccessor accessor, RandomSource random, int x, int z, int size) {
         Start start = new Start(random, x, z, getPieceWeights(random, size), size);
         accessor.addPiece(start);
@@ -156,7 +159,9 @@ public class SnowVillagePieces {
         }
     }
 
-    /** Shared code for every village piece: ground levelling, villagers, doors and torches. */
+    /**
+     * Shared code for every village piece: ground levelling, villagers, doors and torches.
+     */
     public abstract static class Village extends StructurePiece {
         // -1 until the piece is placed; then the ground height it was moved to
         protected int averageGroundLvl = -1;
@@ -196,8 +201,10 @@ public class SnowVillagePieces {
                 return null;
             }
             return switch (facing) {
-                case WEST, EAST -> addHouse(start, accessor, random, this.boundingBox.minX() + offset, this.boundingBox.minY() + offsetY, this.boundingBox.minZ() - 1, Direction.NORTH, this.getGenDepth());
-                default -> addHouse(start, accessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY() + offsetY, this.boundingBox.minZ() + offset, Direction.WEST, this.getGenDepth());
+                case WEST, EAST ->
+                        addHouse(start, accessor, random, this.boundingBox.minX() + offset, this.boundingBox.minY() + offsetY, this.boundingBox.minZ() - 1, Direction.NORTH, this.getGenDepth());
+                default ->
+                        addHouse(start, accessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY() + offsetY, this.boundingBox.minZ() + offset, Direction.WEST, this.getGenDepth());
             };
         }
 
@@ -209,8 +216,10 @@ public class SnowVillagePieces {
                 return null;
             }
             return switch (facing) {
-                case WEST, EAST -> addHouse(start, accessor, random, this.boundingBox.minX() + offset, this.boundingBox.minY() + offsetY, this.boundingBox.maxZ() + 1, Direction.SOUTH, this.getGenDepth());
-                default -> addHouse(start, accessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY() + offsetY, this.boundingBox.minZ() + offset, Direction.EAST, this.getGenDepth());
+                case WEST, EAST ->
+                        addHouse(start, accessor, random, this.boundingBox.minX() + offset, this.boundingBox.minY() + offsetY, this.boundingBox.maxZ() + 1, Direction.SOUTH, this.getGenDepth());
+                default ->
+                        addHouse(start, accessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY() + offsetY, this.boundingBox.minZ() + offset, Direction.EAST, this.getGenDepth());
             };
         }
 
@@ -293,7 +302,9 @@ public class SnowVillagePieces {
         }
     }
 
-    /** The well in the middle: a packed ice pillar topped with a pool of water and four torches. */
+    /**
+     * The well in the middle: a packed ice pillar topped with a pool of water and four torches.
+     */
     public static class Well extends Village {
         public Well(StructurePieceType type, int depth, RandomSource random, int x, int z, boolean zombie) {
             super(type, depth, new BoundingBox(x, 64, z, x + 5, 78, z + 5), Direction.Plane.HORIZONTAL.getRandomDirection(random), zombie);
@@ -337,7 +348,9 @@ public class SnowVillagePieces {
         }
     }
 
-    /** The starting piece: the well, plus the state used while the village is being laid out. */
+    /**
+     * The starting piece: the well, plus the state used while the village is being laid out.
+     */
     public static class Start extends Well {
         final List<PieceWeight> weights;
         final int size;
@@ -352,7 +365,9 @@ public class SnowVillagePieces {
         }
     }
 
-    /** A frozen path. It follows the ground: grass becomes frozen path, water and ice become spruce planks. */
+    /**
+     * A frozen path. It follows the ground: grass becomes frozen path, water and ice become spruce planks.
+     */
     public static class Path extends Village {
         private final int length;
 
@@ -404,25 +419,33 @@ public class SnowVillagePieces {
             Direction facing = this.getOrientation();
             if (placed && random.nextInt(3) > 0 && facing != null) {
                 switch (facing) {
-                    case SOUTH -> addRoad(village, accessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY(), this.boundingBox.maxZ() - 2, Direction.WEST, this.getGenDepth());
-                    case WEST -> addRoad(village, accessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.minZ() - 1, Direction.NORTH, this.getGenDepth());
-                    case EAST -> addRoad(village, accessor, random, this.boundingBox.maxX() - 2, this.boundingBox.minY(), this.boundingBox.minZ() - 1, Direction.NORTH, this.getGenDepth());
-                    default -> addRoad(village, accessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.WEST, this.getGenDepth());
+                    case SOUTH ->
+                            addRoad(village, accessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY(), this.boundingBox.maxZ() - 2, Direction.WEST, this.getGenDepth());
+                    case WEST ->
+                            addRoad(village, accessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.minZ() - 1, Direction.NORTH, this.getGenDepth());
+                    case EAST ->
+                            addRoad(village, accessor, random, this.boundingBox.maxX() - 2, this.boundingBox.minY(), this.boundingBox.minZ() - 1, Direction.NORTH, this.getGenDepth());
+                    default ->
+                            addRoad(village, accessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.WEST, this.getGenDepth());
                 }
             }
             if (placed && random.nextInt(3) > 0 && facing != null) {
                 switch (facing) {
-                    case SOUTH -> addRoad(village, accessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY(), this.boundingBox.maxZ() - 2, Direction.EAST, this.getGenDepth());
-                    case WEST -> addRoad(village, accessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.maxZ() + 1, Direction.SOUTH, this.getGenDepth());
-                    case EAST -> addRoad(village, accessor, random, this.boundingBox.maxX() - 2, this.boundingBox.minY(), this.boundingBox.maxZ() + 1, Direction.SOUTH, this.getGenDepth());
-                    default -> addRoad(village, accessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.EAST, this.getGenDepth());
+                    case SOUTH ->
+                            addRoad(village, accessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY(), this.boundingBox.maxZ() - 2, Direction.EAST, this.getGenDepth());
+                    case WEST ->
+                            addRoad(village, accessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.maxZ() + 1, Direction.SOUTH, this.getGenDepth());
+                    case EAST ->
+                            addRoad(village, accessor, random, this.boundingBox.maxX() - 2, this.boundingBox.minY(), this.boundingBox.maxZ() + 1, Direction.SOUTH, this.getGenDepth());
+                    default ->
+                            addRoad(village, accessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.EAST, this.getGenDepth());
                 }
             }
         }
 
         @Override
         public void postProcess(@NotNull WorldGenLevel level, @NotNull StructureManager manager, @NotNull ChunkGenerator generator, @NotNull RandomSource random, @NotNull BoundingBox box, @NotNull ChunkPos chunkPos, @NotNull BlockPos pivot) {
-            BlockState path = IafBlockRegistry.FROZEN_DIRT_PATH.get().defaultBlockState();
+            BlockState path = IafBlockRegistry.FROZEN_DIRT_PATH.get().defaultBlockState().setValue(BlockCharedPath.REVERTS, false);
             BlockState planks = Blocks.SPRUCE_PLANKS.defaultBlockState();
             BlockState gravel = Blocks.GRAVEL.defaultBlockState();
             BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
@@ -462,7 +485,9 @@ public class SnowVillagePieces {
         }
     }
 
-    /** The lamp post the village falls back on when nothing else fits: an oak fence, white wool and torches. */
+    /**
+     * The lamp post the village falls back on when nothing else fits: an oak fence, white wool and torches.
+     */
     public static class Torch extends Village {
         public Torch(int depth, BoundingBox box, Direction facing, boolean zombie) {
             super(IafStructurePieceTypes.SNOW_VILLAGE_TORCH.get(), depth, box, facing, zombie);
@@ -496,7 +521,9 @@ public class SnowVillagePieces {
         }
     }
 
-    /** The village's own lamp post: a spruce fence, black wool and torches. */
+    /**
+     * The village's own lamp post: a spruce fence, black wool and torches.
+     */
     public static class TorchNew extends Village {
         public TorchNew(int depth, BoundingBox box, Direction facing, boolean zombie) {
             super(IafStructurePieceTypes.SNOW_VILLAGE_LAMP.get(), depth, box, facing, zombie);
@@ -529,7 +556,9 @@ public class SnowVillagePieces {
         }
     }
 
-    /** A small snow hut: frozen cobblestone floor, snow walls, packed ice corners and roof, one snow villager. */
+    /**
+     * A small snow hut: frozen cobblestone floor, snow walls, packed ice corners and roof, one snow villager.
+     */
     public static class WoodHut extends Village {
         private final boolean isTallHouse;
         private final int tablePosition;

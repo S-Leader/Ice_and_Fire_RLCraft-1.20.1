@@ -23,24 +23,14 @@ public class BlockCharedPath extends DirtPathBlock {
     public int dragonType;
 
     public BlockCharedPath(int dragonType) {
-        super(
-            BlockBehaviour.Properties
-                .of()
-                .mapColor(MapColor.PLANT)
-                .pushReaction(PushReaction.DESTROY)
-                .sound(dragonType != 1 ? SoundType.GRAVEL : SoundType.GLASS)
-                .strength(0.6F)
-                .friction(dragonType != 1 ? 0.6F : 0.98F)
-                .randomTicks()
-                .requiresCorrectToolForDrops()
-		);
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).pushReaction(PushReaction.DESTROY).sound(dragonType != 1 ? SoundType.GRAVEL : SoundType.GLASS).strength(0.6F).friction(dragonType != 1 ? 0.6F : 0.98F).randomTicks().requiresCorrectToolForDrops());
 
         this.dragonType = dragonType;
         //setRegistryName(IceAndFire.MODID, getNameFromType(dragonType));
         this.registerDefaultState(stateDefinition.any().setValue(REVERTS, Boolean.FALSE));
     }
 
-    public static String getNameFromType(int dragonType){
+    public static String getNameFromType(int dragonType) {
         return switch (dragonType) {
             case 0 -> "chared_dirt_path";
             case 1 -> "frozen_dirt_path";
@@ -49,7 +39,7 @@ public class BlockCharedPath extends DirtPathBlock {
         };
     }
 
-    public BlockState getSmushedState(int dragonType){
+    public BlockState getSmushedState(int dragonType) {
         return switch (dragonType) {
             case 0 -> IafBlockRegistry.CHARRED_DIRT.get().defaultBlockState();
             case 1 -> IafBlockRegistry.FROZEN_DIRT.get().defaultBlockState();
@@ -78,14 +68,6 @@ public class BlockCharedPath extends DirtPathBlock {
         if (worldIn.getBlockState(pos.above()).isSolid()) {
             worldIn.setBlockAndUpdate(pos, getSmushedState(dragonType));
         }
-    }
-
-    public BlockState getStateFromMeta(int meta) {
-        return this.defaultBlockState().setValue(REVERTS, meta == 1);
-    }
-
-    public int getMetaFromState(BlockState state) {
-        return state.getValue(REVERTS) ? 1 : 0;
     }
 
     @Override
